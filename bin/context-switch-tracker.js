@@ -41,6 +41,7 @@ function saveSwitches(data) {
  * Log a new context switch
  */
 function logSwitch(task, project = null) {
+  task = typeof task === 'string' ? task.trim() : '';
   if (!task) {
     console.log('Usage: gsd context-switch log <task> [--project <name>]');
     return false;
