@@ -93,3 +93,13 @@ test('unparseable start times resolve to null', () => {
   assert.strictEqual(resolveStartTime('25:00', WEDNESDAY_AFTERNOON), null);
   assert.strictEqual(resolveStartTime('soon', WEDNESDAY_AFTERNOON), null);
 });
+
+test('CLI create rejects a flag as the task name and a valueless --category', () => {
+  const { spawnSync } = require('node:child_process');
+  const home = require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'tb-'));
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const run = (...a) => spawnSync(process.execPath, [require.resolve('../bin/time-blocking.js'), 'create', ...a], { env });
+  assert.strictEqual(run('--duration', '60').status, 1);
+  assert.strictEqual(run('Write', '--duration', '60', '--category').status, 1);
+  assert.strictEqual(run('Write', '--duration', '60').status, 0);
+});

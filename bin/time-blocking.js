@@ -345,7 +345,7 @@ Examples:
       const timeIdx = args.indexOf('--time');
       const categoryIdx = args.indexOf('--category');
 
-      if (!task || durationIdx === -1) {
+      if (!task || task.startsWith('--') || durationIdx === -1) {
         console.error('❌ Usage: time-block create <task> --duration <minutes>');
         process.exit(1);
       }
@@ -364,6 +364,10 @@ Examples:
         }
       }
       const category = categoryIdx !== -1 ? args[categoryIdx + 1] : 'focus';
+      if (!category || category.startsWith('--')) {
+        console.error('❌ --category needs a value');
+        process.exit(1);
+      }
 
       createTimeBlock(task, duration, startTime, category);
       break;
