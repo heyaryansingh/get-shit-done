@@ -92,7 +92,14 @@ class EnergyTracker {
    * Analyze energy patterns.
    */
   getHourlyPattern() {
-    if (this.energyLog.length < 10) {
+    // Skip hand-edited/corrupt entries so one bad row can't turn averages into NaN
+    const valid = this.energyLog.filter(
+      e => e && Number.isInteger(e.level) && e.level >= 1 && e.level <= 5 &&
+        Number.isInteger(e.hour) && Number.isInteger(e.dayOfWeek)
+    );
+
+    // Count only usable entries, otherwise corrupt rows satisfy the threshold
+    if (valid.length < 10) {
       return {
         hourly: {},
         daily: {},
@@ -103,12 +110,6 @@ class EnergyTracker {
     // Group by hour
     const hourlyData = {};
     const dailyData = {};
-
-    // Skip hand-edited/corrupt entries so one bad row can't turn averages into NaN
-    const valid = this.energyLog.filter(
-      e => Number.isInteger(e.level) && e.level >= 1 && e.level <= 5 &&
-        Number.isInteger(e.hour) && Number.isInteger(e.dayOfWeek)
-    );
 
     valid.forEach(entry => {
       // Hourly patterns
@@ -318,7 +319,7 @@ class EnergyTracker {
     // Total entries
     console.log(`📊 Total Energy Logs: ${this.energyLog.length}\n`);
 
-    if (this.energyLog.length < 10) {
+    if (this.getHourlyPattern().message) {
       console.log('⚠️  Need at least 10 energy logs for comprehensive analysis.');
       console.log('   Keep tracking to unlock insights!\n');
       return;

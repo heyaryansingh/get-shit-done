@@ -24,3 +24,11 @@ test('corrupt entries are ignored instead of poisoning averages', () => {
   assert.strictEqual(pattern.hourly[9], 4);
   assert.strictEqual(pattern.daily[1], 4);
 });
+
+test('mostly-corrupt log reports need-more-data instead of crashing the report', () => {
+  const entries = [];
+  for (let i = 0; i < 12; i++) entries.push({ hour: 9, dayOfWeek: 1, level: 'bad' });
+  const tracker = trackerWith(entries);
+  assert.ok(tracker.getHourlyPattern().message);
+  assert.doesNotThrow(() => tracker.generateReport());
+});
