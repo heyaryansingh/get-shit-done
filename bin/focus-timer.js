@@ -174,6 +174,10 @@ function updateStreak(focusData, today) {
  * @returns {Promise<FocusSession>} Completed session
  */
 async function startTimer(options = {}) {
+  const d = options.duration;
+  if (d !== undefined && !(Number.isInteger(d) && d > 0) && !Number.isNaN(d)) {
+    throw new Error(`Invalid duration: ${d} (must be a positive integer of minutes)`);
+  }
   const focusData = loadFocusData();
   const duration = options.duration || focusData.settings.focusDuration;
   const type = options.type || 'focus';

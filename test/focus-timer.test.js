@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const { calculateStats, updateSettings } = require('../bin/focus-timer');
+const { calculateStats, updateSettings, startTimer } = require('../bin/focus-timer');
 const { formatDate } = require('../bin/task-recurrence');
 
 /** A completed focus session starting at the given local hour, `daysAgo` back. */
@@ -77,4 +77,9 @@ test('empty data yields zeroed stats', () => {
 test('updateSettings rejects non-positive values before saving', () => {
   assert.throws(() => updateSettings({ focusDuration: -5 }), /Invalid focusDuration/);
   assert.throws(() => updateSettings({ shortBreak: 1.5 }), /Invalid shortBreak/);
+});
+
+test('startTimer rejects negative or fractional durations instead of saving a bogus session', async () => {
+  await assert.rejects(() => startTimer({ duration: -5 }), /Invalid duration/);
+  await assert.rejects(() => startTimer({ duration: 1.5 }), /Invalid duration/);
 });
