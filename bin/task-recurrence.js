@@ -148,6 +148,21 @@ function formatDate(d) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/**
+ * Find a recurrence by exact ID first, then partial title. A blank needle never
+ * matches (''.includes would hit the first task) and an ID beats a title that
+ * merely contains the same text.
+ * @param {Array<Object>} recurrences - Recurrence definitions.
+ * @param {string} idOrTitle - Task ID or partial title.
+ * @returns {number} Index of the match, or -1.
+ */
+function findRecurrenceIndex(recurrences, idOrTitle) {
+  const needle = String(idOrTitle).trim().toLowerCase();
+  if (!needle) return -1;
+  const byId = recurrences.findIndex(r => r.id === idOrTitle);
+  return byId !== -1 ? byId : recurrences.findIndex(r => String(r.title).toLowerCase().includes(needle));
+}
+
 // ---- Commands ----
 
 /**
@@ -227,10 +242,7 @@ function listRecurrences(showAll) {
  */
 function completeRecurrence(idOrTitle) {
   const recurrences = loadRecurrences();
-  const needle = idOrTitle.toLowerCase();
-  const rec = recurrences.find(
-    r => r.id === idOrTitle || r.title.toLowerCase().includes(needle)
-  );
+  const rec = recurrences[findRecurrenceIndex(recurrences, idOrTitle)];
 
   if (!rec) {
     console.error(`${red}No recurring task matching: ${idOrTitle}${reset}`);
@@ -253,10 +265,7 @@ function completeRecurrence(idOrTitle) {
  */
 function toggleRecurrence(idOrTitle) {
   const recurrences = loadRecurrences();
-  const needle = idOrTitle.toLowerCase();
-  const rec = recurrences.find(
-    r => r.id === idOrTitle || r.title.toLowerCase().includes(needle)
-  );
+  const rec = recurrences[findRecurrenceIndex(recurrences, idOrTitle)];
 
   if (!rec) {
     console.error(`${red}No recurring task matching: ${idOrTitle}${reset}`);
@@ -276,10 +285,7 @@ function toggleRecurrence(idOrTitle) {
  */
 function removeRecurrence(idOrTitle) {
   const recurrences = loadRecurrences();
-  const needle = idOrTitle.toLowerCase();
-  const idx = recurrences.findIndex(
-    r => r.id === idOrTitle || r.title.toLowerCase().includes(needle)
-  );
+  const idx = findRecurrenceIndex(recurrences, idOrTitle);
 
   if (idx === -1) {
     console.error(`${red}No recurring task matching: ${idOrTitle}${reset}`);

@@ -83,3 +83,22 @@ test('add rejects an empty title and saves nothing', () => {
   const saved = JSON.parse(fs.readFileSync(path.join(dir, 'recurrence.json'), 'utf8'));
   assert.strictEqual(saved[0].title, 'Review');
 });
+
+test('remove/done reject a blank needle and prefer an exact ID over a title match', () => {
+  const { spawnSync } = require('node:child_process');
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-rec-'));
+  const file = path.join(dir, 'recurrence.json');
+  const mk = (id, title) => ({ id, title, frequency: 'daily', category: 'g', next_due: '2024-01-01', completions: 0, active: true });
+  fs.writeFileSync(file, JSON.stringify([mk('aaaaaa', 'Check bbbbbb logs'), mk('bbbbbb', 'Other')]));
+  const run = (...a) => spawnSync(process.execPath, [path.join(__dirname, '../bin/task-recurrence.js'), ...a], {
+    env: { ...process.env, GSD_DATA_DIR: dir }, encoding: 'utf8',
+  });
+  assert.strictEqual(run('remove', ' ').status, 1);
+  assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).length, 2);
+  assert.strictEqual(run('remove', 'bbbbbb').status, 0);
+  const left = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.deepStrictEqual(left.map(r => r.id), ['aaaaaa']);
+});
