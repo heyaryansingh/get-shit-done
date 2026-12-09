@@ -377,9 +377,13 @@ function importTemplates(filePath) {
   const content = fs.readFileSync(filePath, "utf-8");
   const imported = JSON.parse(content);
 
+  if (!imported || typeof imported !== "object" || Array.isArray(imported)) {
+    throw new Error("Invalid template file: expected an object of templates");
+  }
+
   // Validate imported templates
   for (const [name, template] of Object.entries(imported)) {
-    if (!template.name || !template.subtasks || !Array.isArray(template.subtasks)) {
+    if (!template || typeof template !== "object" || !template.name || !template.subtasks || !Array.isArray(template.subtasks)) {
       throw new Error(`Invalid template format for "${name}"`);
     }
   }
